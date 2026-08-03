@@ -1,0 +1,32 @@
+
+    if post_vault == 3 :
+        
+    elif post_vault == 4:
+        query = """ select 
+                a.CUST_ID 
+                , a.DEPT1_ID 
+                , a.DENOM
+                , a.type
+                , a.EMISI
+                , a.KUALITAS
+                , (IFNULL(a.PCS,0) - IFNULL(b.lembar,0)) as pcs
+                , (IFNULL(a.AMOUNT,0)-IFNULL(b.nominal,0)) as amount
+                from tbl_saldo_sisa_kas_atm_atm a 
+                left join (
+                    select pjpur, denom_id, emisi, kualitas,SUM(lembar) as lembar,SUM(Nominal) as nominal from tbl_isi_atm 
+                    where 1=1 and pjpur = '"""+post_fs_depot_id+"""'
+                    and denom_id = '"""+post_denom_id+"""'
+                    GROUP by pjpur, denom_id, emisi, kualitas
+                ) b 
+                on a.DEPT1_ID = b.pjpur
+                and a.denom = b.denom_id
+                and a.emisi = b.emisi
+                and a.kualitas = b.kualitas
+                
+                WHERE 1=1 
+                    and a.dept1_id = '"""+post_fs_depot_id+"""'
+                    and a.denom = '"""+post_denom_id+"""'
+
+                ORDER BY a.DENOM ASC
+                 """
+    

@@ -1,0 +1,52 @@
+# Archives & local tooling
+archive.tgz
+.cursor/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+venv/
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# Secrets & environment
+.env
+.env.*
+!.env.example
+be/jn-terminal/db_config.py
+
+# Runtime / generated data
+be/jn-terminal/admin_online/
+be/jn-terminal/*.zip
+be/jn-terminal/residual/
+be/jn-terminal/logs/
+*.zip
+
+# PHP / IDE
+vendor/
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs & temp
+*.log
+*.tmp
+*.swp
+
+# Large database dumps (keep out of GitHub; use external backup)
+db/jets_terminal_prod.sql
+
+# Legacy / non-lite copies (keep repo focused on production lite stack)
+dev/
+surya/
+
+# Large backup files
+*_backup*
+*.tgz

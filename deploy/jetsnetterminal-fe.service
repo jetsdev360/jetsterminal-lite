@@ -1,0 +1,24 @@
+[Unit]
+Description=JetsNet Terminal Frontend (CodeIgniter PHP, port 9002)
+After=network-online.target jn-terminal-api.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/jetsterminal/mdr/fe/jetsnetterminal
+Environment=CI_ENV=development
+Environment=JETSNET_BASE_URL=http://43.134.14.211:9002/
+Environment=JETSNET_API_URL=http://127.0.0.1:9001
+Environment=JETSNET_COOKIE_PATH=/
+Environment=JETSNET_COOKIE_SECURE=false
+Environment=BANK=BMRI
+ExecStart=/usr/bin/php -S 0.0.0.0:9002 router.php
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

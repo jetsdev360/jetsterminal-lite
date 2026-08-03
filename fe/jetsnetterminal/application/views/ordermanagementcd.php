@@ -1,0 +1,236 @@
+<?php defined('BASEPATH') or exit('No direct script access allowed'); ?>
+
+
+<style>
+	table.search-m {
+		border-spacing: 3px;
+	}
+
+	table.search-m td.bg {
+		font-family: tahoma;
+		font-size: 12px;
+		padding: 0.3em;
+		background-color: #e8ecef;
+		color: #2f4052;
+		border: 4px solid white;
+	}
+
+	table.search-m td {
+		font-family: tahoma;
+		font-size: 12px;
+		/* text-align: center; */
+		vertical-align: middle !important;
+		/* padding: 0.5rem !important; */
+	}
+
+	table.search {
+		border-spacing: 3px;
+	}
+
+	table.search td.bg {
+		font-family: tahoma;
+		font-size: 12px;
+		padding: 0.3em;
+		background-color: #e8ecef;
+		color: #2f4052;
+		border: 4px solid white;
+	}
+
+	table.search td {
+		font-family: tahoma;
+		font-size: 12px;
+		text-align: center;
+		vertical-align: middle !important;
+		padding: 0.5rem !important;
+	}
+
+	table.search td div {
+		width: 100%;
+		text-align: right;
+	}
+
+	table.search th {
+		font-family: tahoma;
+		font-size: 12px;
+		font-weight: bold;
+		text-align: center !important;
+	}
+</style>
+<?php
+
+
+$dta = [];
+$posisi = $this->session->userdata('posisi');
+$status_ps = $this->session->userdata('status_ps');
+$kd_depo = $this->session->userdata('kd_depo');
+$batas = strtotime($subcorp[0]->Batas_Jam_Operasional.":00");
+$jam = strtotime(date("H:i:s"));
+?>
+<div id="layoutDrawer_content">
+	<main>
+		<div class="container-xl p-1">
+			<div class="card card-raised mb-5">
+				<div class="card-header bg-transparent px-4">
+					<div class="d-flex justify-content-between align-items-center">
+						<div class="me-4">
+							<h2 class="display-6 mb-0">Order Management Cash Delivery</h2>
+						</div>
+						<?php if (strtolower($posisi) == "nasabah" && $jam < $batas): ?>
+							<div class="d-flex gap-2">
+								<a href='OrderManagementCD/add'><button class='btn btn-block btn-success btn-sm' title='Add'
+										type='submit'>Add
+										<i class='fa fa-plus'></i>
+									</button></a>
+							</div>
+						<?php endif; ?>
+					</div>
+					<!-- <div class="card-body p-4"> </div> -->
+					<table id="datatablesSimple" class="search">
+					<thead>
+							<tr>
+								<th>ORDER DATE</th>
+								<th>REFF ORDER</th>
+								<th>CCY</th>
+								<th>TYPE</th>
+								<th>DENOMINASI</th>
+								<th>LEMBAR</th>
+								<th>NOMINAL</th>
+								<th>TOTAL ORDER</th>
+								<th>STATUS</th>
+								<th>
+									<center>ACTION<center>
+								</th>
+							</tr>
+						</thead>
+						<tbody>
+							<?php $dta = [];
+							foreach ($table_data as $key => $value) {
+								$dta[$value->ref_order][] = $value;
+							}
+							foreach ($dta as $key => $val) {
+								$ref_order = base64url_encode($key);
+								echo "<tr>        <td>" . $val[0]->tanggal . "</td>
+								<td>$key</td>";
+								$denom = "";
+								$type = "";
+								$lembar = "";
+								$cur = "";
+								$nominal = "";
+								$total = 0;
+								foreach ($val as $key2 => $value) {
+									$denom .= number_format($value->denom, 0, ",", ".") . "<br>";
+									$stat = true;
+									$lembar .= number_format($value->lembar, 0, ",", ".") . "<br>";
+									$cur .= $value->currency . "<br>";
+									$strr = str_replace("Notes", "LEMBAR", $value->type);
+									$strr = str_replace("Coin", "KOIN", $strr);
+									$type .=  $strr . "<br>";
+									$nominal .= number_format($value->nominal, 0, ",", ".") . "<br>";
+									$total += $value->nominal;
+								}
+								$total = number_format($total, 0, ",", ".");
+								echo "
+								<td>$cur</td>
+								<td>$type</td>
+								<td><div>$denom<div></td>
+								<td><div>$lembar<div></td>
+								<td><div>$nominal<div></td>
+								<td><div><strong>$total<strong><div></td>
+								<td>" . $val[0]->status_order . "</td>
+								<td><center>
+								<table>
+								<tr><td>
+								<td> 
+								<form action='OrderManagementCD/view' method='POST' onsubmit='' style='display: inline;'>
+								<input name='ref_order' type='hidden' value='$ref_order'>
+								<button class='btn btn-block btn-success btn-sm' title='Detail'>
+								<i class='fa fa-eye'></i></button></form>
+								</td><td> ";
+
+								if (($val[0]->status == 1 || $val[0]->status == null) && strtolower($posisi) == "nasabah") {
+								echo "
+									<form action='OrderManagementCD/edit' method='POST' onsubmit='return confirmEdit(event, this)' style='display: inline;'>
+									<input name='ref_order' type='hidden' value='$ref_order'>
+									<button class='btn btn-block btn-primary btn-sm' title='Edit'><i class='fa fa-edit'>
+									</i></button></form></td><td>
+									<form action='OrderManagementCD/delete' method='POST' onsubmit='return confirmDelete(event, this)'>
+									<input name='delete' type='hidden' value='true'>
+									<input name='ref_order' type='hidden' value='$ref_order'>
+									<button class='btn btn-block btn-danger btn-sm' title='Delete'>
+									<i class='fa fa-trash'></i>
+									</button>
+									</form>
+									";
+								}
+								echo "
+								</td>
+								</tr>
+								</table>
+								</center>
+								</td>
+								</tr>";
+							} ?>
+						</tbody>
+					</table>
+				</div>
+	</main>
+
+
+
+
+
+	<script type="text/javascript">
+		function confirmDelete(e, form) {
+			e.preventDefault();
+			Swal.fire({
+				title: "Are You Sure Want to Delete This?",
+				showCancelButton: true,
+				confirmButtonText: "Yes",
+				cancelButtonText: "No",
+				icon: "question"
+			}).then((result) => {
+				if (result.isConfirmed) {
+					form.submit();
+				} else {
+					return false;
+				}
+			});
+		}
+		function confirmEdit(e, form) {
+			e.preventDefault();
+			Swal.fire({
+				title: "Are You Sure Want to Edit This?",
+				showCancelButton: true,
+				confirmButtonText: "Yes",
+				cancelButtonText: "No",
+				icon: "question"
+			}).then((result) => {
+				if (result.isConfirmed) {
+					form.submit();
+				} else {
+					return false;
+				}
+			});
+		}
+		function confirmInsert(e, form) {
+			e.preventDefault();
+			Swal.fire({
+				title: "Are You Sure Want to Add This Data?",
+				showCancelButton: true,
+				confirmButtonText: "Yes",
+				cancelButtonText: "No",
+				icon: "question"
+			}).then((result) => {
+				if (result.isConfirmed) {
+					form.submit();
+				} else {
+					return false;
+				}
+			});
+		}
+	</script>
+
+
+
+
+	</body>

@@ -1,0 +1,29 @@
+[id$="-error"] {
+	position: fixed;
+	margin-left: 20px;
+	background: #bf524b;
+	padding: 3px 10px 3px 10px;
+	border-radius: 10px;
+	width: fit-content;
+
+	color: white;
+	font-weight: bold;
+}
+
+[id$="-error"]:after {
+	content: "";
+}
+
+[id$="-error"]:before {
+	content: "";
+	position: absolute;
+	top: 6px;
+	left: -18px;
+	width: 0;
+	height: 0;
+	border-top: 8px solid transparent;
+	border-bottom: 8px solid transparent;
+	border-right: 20px solid #bf524b;
+	border-left: none;
+	z-index: 1;
+}
