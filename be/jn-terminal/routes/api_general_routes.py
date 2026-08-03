@@ -6047,11 +6047,18 @@ def autoreceived():
 
     try:
         failed_step = 'pbk_to_tod'
+        # Pengisian biasa: status_isi=0. Pengosongan (Lembar/Nominal=0): status_isi=1 sejak create.
         pbk_where = """
             status IN ('2', '3')
-              AND status_isi = '0'
               AND Status_Order IN ('Approved', 'APPROVED')
               AND Status_Order NOT IN ('Rejected', 'Rejected2', 'Expired')
+              AND (
+                    status_isi = '0'
+                    OR (
+                        status_isi = '1'
+                        AND (Lembar = 0 OR Nominal_Order = 0)
+                    )
+                  )
         """
         mycursor.execute(f"""
             SELECT Ref_Order, Status_Order, status, status_isi
@@ -6060,26 +6067,6 @@ def autoreceived():
         """)
         pbk_candidates = mycursor.fetchall()
         pbk_ref_orders = [row['Ref_Order'] for row in pbk_candidates]
-
-        # #region agent log
-        try:
-            with open('/home/ubuntu/jetsterminal/mdr/.cursor/debug-fb0872.log', 'a') as _dbg:
-                _dbg.write(json.dumps({
-                    'sessionId': 'fb0872',
-                    'runId': 'autoreceived-pre-fix',
-                    'hypothesisId': 'H1',
-                    'location': 'api_general_routes.py:autoreceived:pbk_to_tod',
-                    'message': 'pbk_candidates_before_update',
-                    'data': {
-                        'count': len(pbk_candidates),
-                        'sample': pbk_candidates[:5],
-                        'due_date': due_date,
-                    },
-                    'timestamp': round(__import__('time').time() * 1000),
-                }) + '\n')
-        except Exception:
-            pass
-        # #endregion
 
         mycursor.execute(f"""
             UPDATE tbl_master_order_atm
@@ -6134,7 +6121,7 @@ def autoreceived():
             with open('/home/ubuntu/jetsterminal/mdr/.cursor/debug-4b53eb.log', 'a') as _dbg:
                 _dbg.write(json.dumps({
                     'sessionId': '4b53eb',
-                    'runId': 'autoreceived-confirmed-fix',
+                    'runId': 'autoreceived-pengosongan-fix',
                     'hypothesisId': 'H1',
                     'location': 'api_general_routes.py:autoreceived:complete',
                     'message': 'autoreceived_success',

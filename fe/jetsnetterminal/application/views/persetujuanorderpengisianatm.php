@@ -998,7 +998,8 @@ $(document).ready(function() {
                 Swal.close();
                 if (response && response.status === 'success') {
                     var updatedCount = response.updated_rows || 0;
-                    var hasWarning = (response.duplicate_tids && response.duplicate_tids.length > 0) ||
+                    var hasWarning = (response.duplicate_referensi && response.duplicate_referensi.length > 0) ||
+                                     (response.duplicate_tids && response.duplicate_tids.length > 0) ||
                                      (response.invalid_referensi && response.invalid_referensi.length > 0);
                     if (hasWarning) {
                         var warnMsg = (response.message || 'Terdapat data yang tidak dapat diupdate')

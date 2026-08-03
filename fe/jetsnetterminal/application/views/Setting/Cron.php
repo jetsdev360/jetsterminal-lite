@@ -133,6 +133,7 @@
 										<h5 class="mb-2">Auto Received</h5>
 										<p class="text-muted small mb-3">
 											Memproses order Approved menjadi Received (PBK → TOD),
+											termasuk order pengosongan (nominal/lembar 0),
 											lalu order Received dengan due date hari ini menjadi Confirmed (TOD → Confirmed).
 										</p>
 										<button type="button" class="btn btn-primary btn-sm px-4" id="btnRunAutoReceived">

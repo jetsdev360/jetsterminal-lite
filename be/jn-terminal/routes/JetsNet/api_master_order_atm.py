@@ -758,11 +758,10 @@ def upload_excel():
 
             invalid_details = list(dict.fromkeys(invalid_details))
 
-            dup_mask = (df['REFERENSI'] != '') & df.duplicated(subset=["TID", "REFERENSI"], keep=False)
-            duplicate_tids = sorted(df.loc[dup_mask, "TID"].unique().tolist())
-            duplicate_keys = set(
-                zip(df.loc[dup_mask, "TID"], df.loc[dup_mask, "REFERENSI"])
-            )
+            ref_series = df['REFERENSI'].fillna('').astype(str).str.strip()
+            dup_mask = (ref_series != '') & ref_series.duplicated(keep=False)
+            duplicate_referensi = sorted(ref_series.loc[dup_mask].unique().tolist())
+            duplicate_ref_set = set(duplicate_referensi)
 
             updated = 0
             skipped_invalid = 0
@@ -770,12 +769,12 @@ def upload_excel():
             for _, row in df.iterrows():
                 tid = row["TID"]
                 ref_order = row["REF ORDER"]
-                referensi = row["REFERENSI"]
+                referensi = (row["REFERENSI"] or '').strip()
 
                 if not referensi:
                     continue
 
-                if (tid, referensi) in duplicate_keys:
+                if referensi in duplicate_ref_set:
                     skipped_duplicate += 1
                     continue
 
@@ -836,12 +835,15 @@ def upload_excel():
                     + '\n\nCara isi yang benar: Export dari sistem, atau di Excel format kolom REFERENSI → Text, '
                     'lalu ketik/paste nomor (boleh diawali tanda petik \').'
                 )
-            if duplicate_tids:
-                response['duplicate_tids'] = duplicate_tids
+            if duplicate_referensi:
+                response['duplicate_referensi'] = duplicate_referensi
+                response['duplicate_tids'] = duplicate_referensi
                 messages.append(
-                    'Ada Nomor Referensi yang Duplikat Pada TID berikut:\n'
-                    + '\n'.join(duplicate_tids)
+                    'Ada Nomor Referensi yang duplikat dalam file Excel '
+                    '(referensi non-kosong harus unik, kosong diabaikan):\n'
+                    + '\n'.join(duplicate_referensi)
                 )
+
             if messages:
                 response['message'] = '\n\n'.join(messages)
             elif updated == 0:

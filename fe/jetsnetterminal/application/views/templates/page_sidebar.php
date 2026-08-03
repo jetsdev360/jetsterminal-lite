@@ -660,6 +660,12 @@ file_put_contents('/home/ubuntu/jetsterminal/mdr/.cursor/debug-4b53eb.log', json
 							<div class="nav-link-icon"><i class="material-icons">supervised_user_circle</i></div>
 							Report Sisa Kas ATM
 						</a>
+						<?php if ($posisi === 'JALIN'): ?>
+						<a class="nav-link" href="<?= base_url('Report/data_order_pengisian_atm') ?>">
+							<div class="nav-link-icon"><i class="material-icons">edit_note</i></div>
+							Data Order Pengisian ATM
+						</a>
+						<?php endif; ?>
 					</nav>
 				</div>
 
